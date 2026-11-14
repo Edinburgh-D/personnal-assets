@@ -371,6 +371,34 @@
       "status": "verified"
     },
     {
+      "id": "systemverilog-uvm-verification",
+      "dimension": "tools_standards",
+      "type": "标准",
+      "parent": "eda-design-flow",
+      "title": "SystemVerilog与UVM验证标准",
+      "summary": "统一设计语义、测试平台与验证IP复用",
+      "old_approach": "",
+      "bottleneck": "",
+      "new_concept": "",
+      "detail_page": null,
+      "sources": [
+        {
+          "title": "IEEE Standard for SystemVerilog--Unified Hardware Design, Specification, and Verification Language",
+          "url": "https://standards.ieee.org/ieee/1800/7743/",
+          "grade": "standard",
+          "supports": "支持IEEE 1800-2023统一规定SystemVerilog语法与语义，覆盖行为级、RTL、门级建模以及覆盖率、断言和约束随机测试平台。"
+        },
+        {
+          "title": "Download UVM (Standard Universal Verification Methodology)",
+          "url": "https://accellera.org/downloads/standards/uvm",
+          "grade": "standard",
+          "supports": "支持UVM以IEEE 1800.2参考实现提升验证环境与验证IP在项目和EDA工具间的互操作与复用。"
+        }
+      ],
+      "last_checked": "2026-11-15",
+      "status": "verified"
+    },
+    {
       "id": "semi-standards-and-metrology",
       "dimension": "tools_standards",
       "type": "标准",

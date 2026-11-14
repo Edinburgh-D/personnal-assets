@@ -56,3 +56,11 @@
 - Nodes: boltzmann-monte-carlo-transport
 - Verification: validator and generated-page check passed
 - Remaining: 0 unverified node(s)
+
+## 2026-11-15 路 semiconductor
+
+- Task: coverage-tools-standards-04
+- Mode: expand-smallest
+- Nodes: systemverilog-uvm-verification
+- Verification: validator and generated-page check passed
+- Remaining: 0 unverified node(s)
