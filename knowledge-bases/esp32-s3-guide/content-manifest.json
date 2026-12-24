@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0",
+  "topic": "ESP32-S3 开发板交互指南",
+  "createdAt": "2026-12-24",
+  "showCreatedAt": true,
+  "type": "技术实践",
+  "depthLevel": "入门",
+  "audience": "general",
+  "entry": "main.html",
+  "targetReadingMinutes": {
+    "min": 20,
+    "max": 30
+  },
+  "assumedCharsPerMinute": 400,
+  "pages": [
+    {
+      "file": "main.html",
+      "role": "overview",
+      "stage": "orientation",
+      "readerStateBefore": "看见板上数字，不知道哪个针位可以接麦克风。",
+      "readerStateAfter": "能按丝印分清供电、时钟、数据和需要保留的针位。",
+      "readerQuestion": "怎么从 ESP32-S3 上的一排编号找到能用的接口？",
+      "dependsOn": [],
+      "priorConclusion": "",
+      "coreExample": "参考排针上的 INMP441 时钟线和数据线",
+      "newTerms": [
+        {
+          "term": "通用输入输出",
+          "definition": "可以由程序配置为读取或驱动电平的管脚"
+        }
+      ],
+      "conclusion": "先按实物核对排针，再看电平、板载占用和固件分配，才能为麦克风找对三根信号线。",
+      "nextQuestion": "接好麦克风后，信号怎样经过程序变成手机或电脑能用的数据？",
+      "nextPage": "wiring.html",
+      "minContentChars": 3000
+    },
+    {
+      "file": "wiring.html",
+      "role": "chapter",
+      "stage": "mechanism",
+      "readerStateBefore": "能按丝印分清供电、时钟、数据和需要保留的针位。",
+      "readerStateAfter": "能沿音频与控制数据的方向判断程序跑在板上还是电脑上。",
+      "readerQuestion": "接好麦克风后，信号怎样经过程序变成手机或电脑能用的数据？",
+      "dependsOn": [
+        "main.html"
+      ],
+      "priorConclusion": "先按实物核对排针，再看电平、板载占用和固件分配，才能为麦克风找对三根信号线。",
+      "coreExample": "INMP441 采集、Wi-Fi 上传与电脑播放",
+      "newTerms": [
+        {
+          "term": "采样率",
+          "definition": "每秒取得的音频样本数"
+        },
+        {
+          "term": "固件",
+          "definition": "烧录在板上、上电后执行的程序"
+        }
+      ],
+      "conclusion": "每段信号有自己的发送方和接收方，确认数据路径就能判断系统依赖哪些外部设备。",
+      "nextQuestion": "做成一台日常设备时，哪些能力留在板上，哪些需要外部配件或服务？",
+      "nextPage": "products.html",
+      "minContentChars": 3000
+    },
+    {
+      "file": "products.html",
+      "role": "chapter",
+      "stage": "judgment",
+      "readerStateBefore": "能沿音频与控制数据的方向判断程序跑在板上还是电脑上。",
+      "readerStateAfter": "能从输入、处理、输出和运行环境选择芯片、开发板与模块。",
+      "readerQuestion": "做成一台日常设备时，哪些能力留在板上，哪些需要外部配件或服务？",
+      "dependsOn": [
+        "wiring.html"
+      ],
+      "priorConclusion": "每段信号有自己的发送方和接收方，确认数据路径就能判断系统依赖哪些外部设备。",
+      "coreExample": "语音终端与掌上设备、相机板的组合对照",
+      "newTerms": [
+        {
+          "term": "模组",
+          "definition": "集成主控及其外围电路的单元"
+        },
+        {
+          "term": "经典蓝牙",
+          "definition": "与低功耗蓝牙不同的一套蓝牙通信方式"
+        }
+      ],
+      "conclusion": "选板要同时核对接口、资源占用和独立运行条件，音频终端还要单独核对播放通路。",
+      "nextQuestion": "下一块板要在没有电脑、没有网络的情况下完成哪一步？",
+      "nextPage": null,
+      "minContentChars": 3000
+    }
+  ]
+}

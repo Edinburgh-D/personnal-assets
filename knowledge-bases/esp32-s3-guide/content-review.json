@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "reviewer": "Codex · 从磁盘复读正文及浏览器交互检查",
+  "reviewedAt": "2026-12-24T23:18:00+08:00",
+  "pages": [
+    {
+      "file": "main.html",
+      "centralQuestion": "怎么从 ESP32-S3 上的一排编号找到能用的接口？",
+      "readerStateChange": "从只认识板号到能够按供电、电气约束和复用功能查出可以接麦克风的针位。",
+      "twoSentenceSummary": "对照参考板的两排排针，分别说明电源、地、普通与特殊信号。用录音项目标出 GPIO4、5、6 的实际职责，提示八线存储冲突。",
+      "continuityEvidence": "板图给出三根信号线的方向，下一篇按相同的编号分析样本去向。",
+      "termIssues": [],
+      "continuityIssues": [],
+      "result": "pass"
+    },
+    {
+      "file": "wiring.html",
+      "centralQuestion": "接好麦克风后，信号怎样经过程序变成手机或电脑能用的数据？",
+      "readerStateChange": "从知道接哪根线进展到能定位采样、网络传输与电脑播放各环节的故障。",
+      "twoSentenceSummary": "从每个采样时刻的传输解释双声道时隙和单声道上传量。用网页控灯等七个实验说明客户端、传感器与主控各自承担的工作。",
+      "continuityEvidence": "接着针脚图解释信号走向，最后抽掉电脑检验哪些部件必须独立。",
+      "termIssues": [],
+      "continuityIssues": [],
+      "result": "pass"
+    },
+    {
+      "file": "products.html",
+      "centralQuestion": "做成一台日常设备时，哪些能力留在板上，哪些需要外部配件或服务？",
+      "readerStateChange": "从能读懂单个实验的数据流进展到能根据目标选接口、主控和必要的配件。",
+      "twoSentenceSummary": "从语音、键盘、相机三种产品的软硬件分工比较独立运行的条件。结合蓝牙协议和存储限制解释不同芯片和开发板的用途。",
+      "continuityEvidence": "延续关掉电脑的判断方法，用三类实际产品检验外设与协议边界。",
+      "termIssues": [],
+      "continuityIssues": [],
+      "result": "pass"
+    }
+  ]
+}

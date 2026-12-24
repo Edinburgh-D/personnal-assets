@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="对照 44 个针位查接线，跟着 7 个实验理解音频、联网与控制，再从市售设备比较 ESP32 系列芯片与开发板。"><title>ESP32-S3 · 板上指南</title>
+<style>
+:root{--ink:#172b33;--muted:#576e78;--line:#dce4e5;--teal:#007968;--mint:#ddf5ee;--paper:#f5f8f8;--mono:Consolas,"Cascadia Mono",monospace;--sans:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}button,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer;touch-action:manipulation}button{border:0;background:none;padding:0}a{color:var(--teal);text-decoration:none}button:hover,a:hover{color:var(--teal)}h1,h2,h3,h4,p{margin:0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #009782;outline-offset:3px}[hidden]{display:none!important}svg.i{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none;vertical-align:middle}.row{display:flex;align-items:center;gap:9px}.spread{display:flex;justify-content:space-between;align-items:center;gap:12px}.wrap{max-width:1320px;margin:auto;width:92%}header{position:sticky;top:0;z-index:15;background:#fffffffa;border-bottom:1px solid var(--line)}header .wrap{height:74px}.brand{font-weight:750;font-size:20px;letter-spacing:1px;color:var(--ink)}.brand svg{width:36px}.nav{gap:clamp(22px,4vw,60px);height:100%}.nav a{display:flex;height:100%;align-items:center;position:relative;color:#51616a;font-weight:550}.nav a.sel,.nav a:hover{color:var(--teal)}.nav a.sel:after{content:"";height:3px;background:var(--teal);position:absolute;bottom:0;width:100%;border-radius:3px}.lib{border:1px solid var(--line);background:white;border-radius:9px;padding:8px 15px;font-size:14px;font-weight:600}.lib:hover{border-color:#87bcb3}
+.intro{padding:36px 0 30px}h1{font:750 clamp(38px,4vw,56px)/1.12 "Segoe UI",Arial,sans-serif;letter-spacing:-2px}.model{font:700 18px/1.4 var(--mono);letter-spacing:.5px;color:var(--teal);background:var(--mint);padding:4px 11px;border-radius:7px;margin-left:9px}.spec{margin-top:16px;flex-wrap:wrap;gap:9px 0;font-size:14px;color:#48616b}.spec span{padding:0 18px;border-right:1px solid #c9d4d6;line-height:1.2;gap:7px}.spec span:first-child{padding-left:0}.spec span:last-child{border:0}.spec svg.i{color:#50827e;width:18px;height:18px}
+.search{width:300px;position:relative;font-size:14px}.search input{background:white;border:1px solid #d6e0e1;padding:12px 42px;width:100%;border-radius:11px;box-shadow:0 2px 3px #1b423608}.search input::placeholder{color:#70828b}.search>svg{position:absolute;left:15px;top:15px;color:var(--muted)}kbd{position:absolute;right:12px;top:12px;padding:0 7px;border:1px solid var(--line);border-radius:5px;font:14px/22px var(--mono);color:var(--muted)}#results{position:absolute;top:calc(100% + 6px);width:100%;max-height:300px;overflow:auto;border-radius:12px;background:white;border:1px solid var(--line);box-shadow:0 12px 30px #142b3320;padding:6px;z-index:8}#results button{width:100%;padding:9px 10px;border-radius:6px}#results button:hover,#results .sel{background:var(--mint)}#results p{padding:10px}
+.work{display:grid;grid-template-columns:minmax(0,2.36fr) minmax(330px,1fr);gap:20px}.panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 7px #17313603;overflow:hidden}.map{display:flex;flex-direction:column}.bar{padding:18px 24px;border-bottom:1px solid var(--line)}.bar h2{font-size:18px;font-weight:700;white-space:nowrap}.bar h2 svg,.green{color:var(--teal)}.seg{display:flex;background:#eef3f3;border-radius:9px;padding:4px;gap:2px}.seg button{border-radius:6px;padding:5px 13px;font-size:13px;font-weight:600;color:var(--muted)}.seg .sel{background:white;box-shadow:0 1px 4px #162d3624;color:var(--teal)}
+#stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background-color:#f9fcfb;background-image:radial-gradient(#cadbd9 .85px,transparent 1px);background-size:16px 16px;padding:18px 2%}.cross{position:absolute;width:13px;height:13px;color:#95aeac}.cross:before,.cross:after{content:"";position:absolute;background:currentColor;top:6px;left:0;width:13px;height:1px}.cross:after{transform:rotate(90deg)}.tl{top:16px;left:16px}.tr{top:16px;right:16px}.bl{bottom:16px;left:16px}.br{bottom:16px;right:16px}
+#board{width:100%;aspect-ratio:960/512;position:relative;container-type:inline-size}#pcb{position:absolute;width:100%;height:100%;overflow:visible}.pin,.part{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;font:bold 1.72cqw var(--mono);width:3.85%;height:7.4%;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 28%,white);border-radius:6px;background:color-mix(in srgb,var(--c) 8%,white);transition:background .14s,color .14s,box-shadow .14s}.pin:hover,.pin.sel,.part:hover,.part.sel{background:var(--c);color:white;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 15%,transparent)}.pin.sel,.part.sel{z-index:2}.part{--c:var(--teal);width:auto;padding:0 1.4%;white-space:nowrap;font:600 1.76cqw var(--sans);background:white}.wire{stroke-width:1.6;opacity:.58}.wire.sel{stroke-width:3;opacity:1}.legend{border-top:1px solid var(--line);padding:16px 22px;gap:12px 20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.dot{width:9px;height:9px;display:inline-block;background:var(--c);border-radius:3px;flex:none}.legend span{gap:6px}.legend .wide{margin-left:auto;color:var(--teal)}
+.detail{display:flex;flex-direction:column;padding:23px 26px 24px;gap:18px}.tiny{font-size:13px;color:var(--muted);font-weight:500}.mono{font-family:var(--mono)}.arrows{gap:7px}.arrows button,.close{width:32px;height:32px;border:1px solid var(--line);display:grid;place-items:center;border-radius:8px}.arrows button:hover,.close:hover{background:var(--paper)}.detail h3{font-size:clamp(27px,2.6vw,36px);line-height:1.2;letter-spacing:-1px;margin:0 0 13px;overflow-wrap:anywhere}.tags{flex-wrap:wrap;gap:6px}.tags span{font:600 12px/1.6 var(--mono);padding:3px 8px;border-radius:5px;background:#edf2f4;color:#465e68}.tags span:first-child{color:var(--c);background:color-mix(in srgb,var(--c) 9%,white);font-family:var(--sans)}.copy{padding-top:17px;border-top:1px solid var(--line);font-size:14px;color:#455e68;line-height:1.85}.copy h4,.tip h4{font-size:15px;color:var(--ink);margin-bottom:5px}.tip{background:#edf8f5;border:1px solid #d5efea;border-radius:12px;padding:15px 16px;color:#335c59;line-height:1.75;font-size:14px}.tip h4{color:var(--teal)}.warn{background:#fff8e9;border-color:#ffe6bb;color:#765122}.warn h4{color:#945014}.detail .jump{margin-top:auto}.jump{font-weight:600;color:var(--teal);font-size:14px;display:flex;align-items:center;gap:8px}.jump:hover{text-decoration:underline}.note{margin:15px 2px;color:var(--muted);font-size:13px;align-items:flex-start}.note svg{margin-top:3px}.note button{font-weight:600;color:var(--teal)}
+section.lower{margin:56px 0}section.lower h2{font-size:28px;letter-spacing:-.7px}.desc{color:var(--muted);margin:6px 0 20px}.labs{display:grid;grid-template-columns:26% 1fr}.choices{background:#fff;border-right:1px solid var(--line);padding:16px}.choices button{border-radius:10px;width:100%;font-weight:600;padding:15px 18px;text-align:left;gap:13px}.choices button svg:last-child{margin-left:auto}.choices button.sel{background:var(--mint);color:var(--teal)}#lab{padding:28px 34px}h3{font-size:21px}#lab .flow{display:flex;justify-content:center;gap:12px;align-items:center;padding:24px 10px;border-radius:10px;background:var(--paper);margin:18px 0 22px;color:var(--teal)}.flow div{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);font-weight:600}.flow div svg.i{color:var(--teal);width:25px;height:25px}.flow>svg{color:#83b8b1}#lab ol{padding-left:21px;color:#405863;margin:0 0 20px}li+li{margin-top:8px}li::marker{color:var(--teal);font-weight:bold}.pinlinks{gap:8px;flex-wrap:wrap}.pinlinks button{font:600 14px/1.7 var(--mono);background:var(--mint);color:var(--teal);padding:3px 10px;border-radius:6px}.pinlinks button:hover{background:var(--teal);color:white}
+.goods{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.art{width:100%;display:block}.good{display:flex;flex-direction:column;padding:23px;gap:12px;flex:1}.goods article{display:flex;flex-direction:column}.good .jump{margin-top:auto;padding-top:6px}.good p,#lab p{color:#435a62;line-height:1.85}.good .tiny{color:var(--teal);font-weight:650}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;line-height:1.7}td,th{padding:17px 24px;border-bottom:1px solid var(--line)}thead{background:#e8efef}tr:last-child td{border-bottom:0}td:first-child{font-weight:700;white-space:nowrap}.here{background:#f0fbf7}td a{font-weight:600}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.pair div{padding:22px 26px}.pair p{color:var(--muted);margin-top:6px}details{padding:17px 24px}summary{cursor:pointer;font-weight:650}details p{margin-top:12px;color:var(--muted)}footer{padding:22px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}dialog{border:1px solid var(--line);border-radius:17px;padding:23px 28px;width:min(94vw,620px);max-height:82vh;color:var(--ink);box-shadow:0 12px 75px #12242d33}dialog::backdrop{background:#11272c66;backdrop-filter:blur(3px)}dialog h2{font-size:21px}#refs a{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}#refs a:hover{text-decoration:underline}.notice{font-size:14px;color:var(--muted);margin:14px 0}
+@media(max-width:1150px){.wrap{width:94%}.detail{padding:20px;gap:14px}.spec span{padding:0 12px}.legend{gap:10px 13px}.legend .wide{display:none}.flow div{flex-direction:column}.work{gap:14px}.bar{padding:16px}.goods{gap:14px}.good{padding:17px}.choices{padding:10px}.choices button{padding:14px 10px}.pin{border-radius:4px}}
+@media(max-width:975px){.work{grid-template-columns:1fr}.detail{display:grid;grid-template-columns:1fr 1.25fr;gap:12px 24px}.detail>.spread{grid-column:1/-1}.tip{grid-area:3/1/5/3}.detail .jump{grid-column:1/-1}.copy{padding:0;border:0}.spec{font-size:13px}.search{width:240px}.nav{gap:20px}.goods{grid-template-columns:1fr}.goods article{display:grid;grid-template-columns:33% 1fr}.art{height:100%;object-fit:cover;background:var(--art)}.goods article .good{padding:20px}.labs{display:block}.choices{display:flex;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.choices button{width:auto;flex:none;padding:10px 15px;font-size:14px;gap:7px}.choices button svg:last-child{display:none}.legend .wide{display:flex}.intro{flex-wrap:wrap}.pin{font-size:1.9cqw}}
+@media(max-width:740px){.wrap{width:92%}html{scroll-padding-top:108px}header .wrap{flex-wrap:wrap;height:auto;gap:0;padding-top:10px}.brand{font-size:18px}.brand svg{width:30px}.nav{order:3;width:100%;height:48px;justify-content:space-between;gap:4px;font-size:14px}.lib{font-size:13px;padding:5px 10px}.intro{padding:22px 0 16px;gap:18px}.spec{margin-top:13px}.spec span{padding:0 9px}.spec span:nth-child(3){border:0}.search{width:100%}.search input{padding:10px 40px}.search>svg{top:13px}.model{font-size:15px}.bar{padding:12px 14px}.bar h2{font-size:16px;gap:6px}.seg button{padding:5px 9px}.legend{padding:12px 16px}.legend .wide{display:none}.note{font-size:12px}.goods article{display:flex}.art{height:auto}.pair{grid-template-columns:1fr}.tablewrap td,.tablewrap th{padding:12px 14px}.tablewrap table{min-width:630px}#lab{padding:17px}.flow div{font-size:12px}.flow>svg.i{width:14px}#lab .flow{gap:6px}#lab h3{font-size:19px}.lower .spread{flex-wrap:wrap}section.lower{margin:36px 0}section.lower h2{font-size:23px}.detail{display:flex;gap:11px;padding:16px 19px}.detail h3{font-size:25px;margin-bottom:8px}.tip{padding:12px}.copy h4{display:none}.detail .jump{margin-top:4px}.desc{font-size:14px}.pinlinks{font-size:13px}.goods h3{font-size:20px}footer{font-size:13px}}
+@media(max-width:680px){#stage{padding:16px 4px}#board{width:min(100%,378px);aspect-ratio:512/960}#pcb{top:50%;left:50%;width:187.5%;height:53.33333%;transform:translate(-50%,-50%) rotate(90deg)}.pin{width:8.3%;height:3.94%;border-radius:5px;font-size:3.62cqw}.part{height:auto;font-size:3.65cqw;writing-mode:vertical-rl;padding:2% 1%}.cross{display:none}.spec span{border:0;padding:0 12px 0 0}.legend{font-size:12px;justify-content:center}.map{overflow:visible}.map .bar{border-radius:18px 18px 0 0;background:white}.legend{position:sticky;bottom:6px;background:white;border-radius:0 0 18px 18px;z-index:3}.legend .mobile{display:flex;width:100%;justify-content:center;font-size:14px;padding:4px;color:var(--teal);font-weight:600}.legend>span{display:none}.choices{flex-wrap:wrap;gap:2px}.choices button{font-size:13px;padding:9px 10px}.pair div{padding:16px}.tablewrap table{display:block;min-width:0}.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block}.tablewrap thead{display:none}.tablewrap tr{padding:15px 18px;border-bottom:1px solid var(--line)}.tablewrap td{padding:3px 0;border:0}.tablewrap td:first-child{font-size:17px}.tablewrap td:before{content:attr(data-key);font-size:12px;color:var(--muted);margin-right:8px}.tablewrap td:first-child:before{display:none}}
+@media(min-width:681px){.mobile{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.sitehome{color:var(--muted);font-size:13px;letter-spacing:0;white-space:nowrap}.topbrand{gap:14px}.topbrand .sitehome{border-left:1px solid var(--line);padding-left:14px}.prose{max-width:820px;margin:32px auto;font-size:17px;line-height:1.95}.prose p{margin:12px 0}.prose h2{font-size:24px;line-height:1.5;margin:36px 0 14px}.prose h3{margin-top:26px}.prose h1{font:750 clamp(30px,4vw,44px)/1.35 var(--sans);letter-spacing:-1px;margin:18px 0}.prose .desc{font-size:16px}.prose a,.footlink{font-weight:600}dfn{font-style:normal;font-weight:bold;color:var(--teal)}.readline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line);margin-top:20px}.readline a{font-weight:650}.atlas{padding:0}.atlas summary{padding:16px 22px}.atlas article{display:grid;grid-template-columns:130px 1fr;padding:16px 22px;border-top:1px solid var(--line);align-items:baseline}.atlas p{margin:0;color:var(--muted);font-size:15px}.atlas button{font-family:var(--mono);font-weight:700;color:var(--teal);text-align:left}.primer{margin:22px 0;max-width:980px}.primer p{margin:8px 0}.prose .flow{display:flex;align-items:center;justify-content:space-evenly;padding:18px 6px;gap:6px;color:var(--teal);flex-wrap:wrap;background:var(--mint);font-weight:600;font-size:15px;border-radius:12px}#lab .flow div{flex-wrap:wrap}.prose .note{margin:16px 0 24px}.prose li{margin-top:12px}.prose .tip{font-size:16px}.prose small{font-size:14px}.prose .row{flex-wrap:wrap}.prose .mono{letter-spacing:1px}.prose .step{display:inline-block;width:22px;height:22px;font:600 13px/22px var(--mono);text-align:center;color:var(--teal);background:var(--mint);border-radius:5px;margin-right:10px}.prose .jump{display:inline-flex}
+@media(max-width:960px){.sitehome{font-size:12px}.topbrand{gap:8px}.topbrand .sitehome{padding-left:8px}.nav{font-size:14px;gap:14px}.lib{padding:7px 10px}.brand{font-size:17px}.brand svg{width:30px}.prose .flow{font-size:13px}}
+@media(max-width:740px){.nav{gap:3px}.prose{font-size:16px;line-height:1.88}.atlas article{grid-template-columns:1fr;gap:6px;padding:14px}.lib{padding:6px 9px}.brand{font-size:16px;gap:5px}.prose h2{font-size:21px}.prose .flow{font-size:12px}.prose .step{margin-right:6px}.readline{font-size:14px}.intro h1{letter-spacing:-1.5px}.good .jump a{font-size:14px}.prose .spread{flex-wrap:wrap}.nav a{font-size:13px}.spec span{font-size:12px}.topbrand .sitehome{font-size:11px}.lib{font-size:12px}}
+@media(prefers-color-scheme:dark){html:not([data-mode="light"]){&{--ink:#e3eeee;--muted:#b6caca;--line:#364c52;--teal:#72dfc5;--mint:#154c43;--paper:#101c21;color-scheme:dark}body,header,.map .bar,.legend,.panel,.lib,.search input,dialog,#results,.seg .sel,.choices,.tags span{background:#1a2a31;color:var(--ink)}body{background:var(--paper)}.seg,thead{background:#2c424b}.nav a,.spec,.copy,.good p,#lab ol,#lab p,.search input::placeholder{color:var(--muted)}.sel,.seg .sel{color:var(--teal)}#stage{background-color:#213739;background-image:radial-gradient(#395455 1px,transparent 1px)}.tip,.here{background:#143e3a;border-color:#22574d;color:#c4e2df}.warn{background:#403421;border-color:#71572b;color:#f5daae}.warn h4{color:#ffc775}.tags span:first-child{background:#f2faf8}.art{background:#1a2a31}.part{--c:#007968}.spec svg.i{color:var(--teal)}}}html[data-mode="dark"]{&{--ink:#e3eeee;--muted:#b6caca;--line:#364c52;--teal:#72dfc5;--mint:#154c43;--paper:#101c21;color-scheme:dark}body,header,.map .bar,.legend,.panel,.lib,.search input,dialog,#results,.seg .sel,.choices,.tags span{background:#1a2a31;color:var(--ink)}body{background:var(--paper)}.seg,thead{background:#2c424b}.nav a,.spec,.copy,.good p,#lab ol,#lab p,.search input::placeholder{color:var(--muted)}.sel,.seg .sel{color:var(--teal)}#stage{background-color:#213739;background-image:radial-gradient(#395455 1px,transparent 1px)}.tip,.here{background:#143e3a;border-color:#22574d;color:#c4e2df}.warn{background:#403421;border-color:#71572b;color:#f5daae}.warn h4{color:#ffc775}.tags span:first-child{background:#f2faf8}.art{background:#1a2a31}.part{--c:#007968}.spec svg.i{color:var(--teal)}} .tools{margin:15px 0;flex-wrap:wrap}.tools select{border:1px solid var(--line);border-radius:7px;padding:5px}.tools a{font-weight:600}</style></head><body>
+<header><div class="wrap spread"><div class="row topbrand"><a href="main.html" class="brand row"><svg viewBox="0 0 40 40" fill="none" stroke="#007968" stroke-width="3" stroke-linecap="round"><path d="M12 2v36M20 2v36M28 2v36M2 12h36M2 20h36M2 28h36"/><rect x="6" y="6" width="28" height="28" rx="6" fill="#007968"/><path stroke="white" d="M12 24h6v-9h10"/><circle stroke="white" fill="#007968" cx="26" cy="15" r="2"/><circle fill="white" cx="25" cy="24" r="3"/></svg>板上指南</a><a href="../../index.html" data-site-home class="sitehome">Personal Assets</a></div>
+<nav class="nav row"><a class="sel" href="#map">引脚地图</a><a href="#use">功能与接线</a><a href="#cases">应用实例</a><a href="#chips">芯片与板卡</a></nav>
+<button class="lib row nav-menu-btn" aria-haspopup="dialog" aria-controls="refs" id="open" data-icon="book">参考资料</button></div></header>
+<main data-kb-content data-page-role="overview" class="wrap"><template data-narrative="question">怎么从 ESP32-S3 上的一排编号找到能用的接口？</template>
+<template data-narrative="example">参考排针上的 INMP441 时钟线和数据线</template>
+<template data-narrative="conclusion">先按实物核对排针，再看电平、板载占用和固件分配，才能为麦克风找对三根信号线。</template>
+<template data-narrative="next-question">接好麦克风后，信号怎样经过程序变成手机或电脑能用的数据？</template><section id="map"><div class="intro spread"><div><div class="row"><h1>ESP32-S3</h1><span class="model">N16R8</span></div>
+<div class="spec row"><span class="row" data-icon="chip">双核 240 MHz</span><span class="row" data-icon="disk">16 MB Flash</span><span class="row" data-icon="ram">8 MB PSRAM</span><span class="row" data-icon="wifi">2.4 GHz Wi-Fi</span><span class="row" data-icon="ble">蓝牙 5 LE</span></div></div>
+<div class="search" data-icon="find"><input id="query" placeholder="查找引脚或功能，如 GPIO4" aria-label="查找引脚或功能" autocomplete="off" aria-controls="results"><kbd>/</kbd><div id="results" hidden></div></div></div>
+<div class="work"><div class="panel map"><div class="bar spread"><h2 class="row" data-icon="pin">引脚地图</h2><div class="seg" id="views"><button class="sel" aria-pressed="true">引脚视图</button><button aria-pressed="false">板载元件</button></div></div>
+<div id="stage"><i class="cross tl"></i><i class="cross bl"></i><i class="cross tr"></i><i class="cross br"></i><div id="board"><svg id="pcb" viewBox="0 0 960 512" aria-label="ESP32-S3-DevKitC-1 正面参考示意图" role="img"></svg></div></div><div class="row legend" id="legend"></div></div>
+<aside class="panel detail" id="detail" aria-live="polite"></aside></div>
+<div class="row note" data-icon="info"><span>排针参考 ESP32-S3-DevKitC-1 v1.1 正面。N16R8 表示存储配置，接线请核对实板丝印，先断电再换线。 <button id="more">查看板型差异</button></span></div>
+<details class="panel" id="variant" hidden><summary>怎样确认这张图适合你的板子？</summary><p>把天线朝上，USB 口朝下。参考板左排 J1 依次从 3V3、3V3、RST、4 开始，右排 J3 从 GND、TX、RX、1 开始，每排 22 针。若实物不符，请按 GPIO 编号查功能，不要照搬位置。有些兼容板用 CH340 通信，接口外形、桥接芯片和按键位置可能与参考图不同。</p><p>初版 DevKitC-1 的 RGB 灯接 GPIO48，v1.1 接 GPIO38。S3 芯片共有 45 个 GPIO，编号 0–21、26–48，22–25 不存在。GPIO26–34 未引到这两排针上，通常留给存储总线。八线 PSRAM 还会占用 GPIO35–37。</p><p>图中数字表示 GPIO 编号，J1、J3 后的序号才是物理针位。多种功能共用一个脚时，需要固件选择配置。所有 GPIO 使用 3.3 V 逻辑，5 V 供电脚不能当信号输入。</p></details>
+</section>
+<section class="lower" id="use"><h2>功能与接线</h2><p class="desc">从手边的模块出发，看看信号怎么走、程序做什么、怎样确认接对了。</p><a class="jump" style="margin-bottom:15px" href="wiring.html">查看信号原理与实验步骤 →</a><div class="panel labs"><div class="choices" id="choices"></div><div id="lab"></div></div></section>
+<section class="lower" id="cases"><h2>市面上的 ESP32-S3</h2><p class="desc">同一颗主控，配上不同的麦克风、键盘或镜头，就能做成三种设备。</p><a class="jump" style="margin-bottom:15px" href="products.html">了解产品分工与选型 →</a><div class="goods" id="goods"></div></section>
+<section class="lower" id="chips"><h2>芯片与板卡怎么选</h2><p class="desc">芯片负责运算和通信。模组把芯片、时钟、射频电路等封装到一起。开发板再加上供电、USB 和排针，方便直接接线。</p>
+<div class="panel tablewrap"><table><thead><tr><th>芯片系列</th><th>处理器</th><th>无线连接</th><th>选它的理由</th></tr></thead><tbody id="compare"></tbody></table></div>
+<div class="pair" id="boards"></div></section>
+<section class="lower" id="lookup"><h2>读懂板上的编号</h2><div class="primer"><p>数字通常对应 <dfn data-term="通用输入输出">通用输入输出</dfn>（GPIO）。程序可以把同一根脚设成输入或输出，也可以让专门的硬件控制它。比如 GPIO4 能检测电压，在录音示例里却负责给麦克风提供节拍。先查它现在接了什么，再决定能否复用。</p><p>看详情里的缩写时，ADC 代表把电压转成数字，TOUCH 表示感知手指靠近电极，RTC_IO 可用于部分低功耗功能，PWM 可以通过改变脉冲占空比控制亮度。JTAG 用于跟踪程序运行。标着存储占用的脚请留给内存。</p><p>下面按排针顺序归并同名电源和地线，点击名称可回到图上。以麦克风为例，找到 GPIO4、5、6 后，还要分清哪两根线送出时钟，哪一根线收回数据。</p></div><details class="atlas panel"><summary>展开逐脚速查表 · 44 个针位</summary><article><button data-p="0">3V3 ↗</button><p>给 3.3 V 模块供电。两根 3V3 针脚连在同一电源线上，不能用程序控制。给 INMP441 的 VDD 供电。示例中 L/R 也接在这里，选择右声道。供电能力取决于板载稳压器。</p></article>
+<article><button data-p="2">RST ↗</button><p>连接芯片使能端 EN。拉低会让芯片复位，释放后重新运行存储的程序。看不到启动日志时可按一下 EN / RST。普通复位不会擦除已烧录的固件。</p></article>
+<article><button data-p="3">GPIO4 ↗</button><p>在收音示例中，GPIO4 输出左右声道选择时钟 WS，让麦克风知道什么时候发送数据。连接 INMP441 的 WS。录音时每秒采样 16,000 次，WS 频率为 16 kHz。</p></article>
+<article><button data-p="4">GPIO5 ↗</button><p>在收音示例中输出 I²S 位时钟 BCLK，控制每一位音频数据传输的节奏。连接 INMP441 的 SCK。双声道、32 位时隙、16 kHz 采样时，位时钟为 1.024 MHz。</p></article>
+<article><button data-p="5">GPIO6 ↗</button><p>在收音示例中作为 I²S 数据输入，接收麦克风送来的数字音频。连接 INMP441 的 SD。固件取出有效声道并转成 16 位单声道，再通过 Wi-Fi 发送。</p></article>
+<article><button data-p="6">GPIO7 ↗</button><p>可接数字按钮、读取 ADC1 模拟量，也可用 PWM 改变外接 LED 的亮度。可把它设为输出，高电平通过 1 kΩ 电阻点亮外接红色 LED，低电平熄灭。</p></article>
+<article><button data-p="7">GPIO15 ↗</button><p>支持 UART0 硬件流控 RTS，也能连接外部 32.768 kHz 晶振的 P 端。若没有装外部低频晶振，可用它给音频解码板提供位时钟。</p></article>
+<article><button data-p="8">GPIO16 ↗</button><p>支持 UART0 硬件流控 CTS，也是外部 32.768 kHz 晶振的 N 端。在音频输出示例中配置成 I²S 的左右声道时钟，接解码板 LCK。</p></article>
+<article><button data-p="9">GPIO17 ↗</button><p>UART1 默认发送脚之一，可向外部串口模块发送命令，也能配置为 I²S 输出。做音频播放时接 PCM5102A 的 DIN。改用 UART1 时，发送脚应接对方的 RX。</p></article>
+<article><button data-p="10">GPIO18 ↗</button><p>支持 UART1 串口接收，也可作为普通数字口或 ADC2 输入。连接 3.3 V 串口模块的 TX，双方共地并设置相同波特率。</p></article>
+<article><button data-p="11">GPIO8 ↗</button><p>可作数字输入输出或 ADC1 输入。常与 GPIO9 一起配置为 I²C 总线。在固件里指定 GPIO8 为 SDA，连接温湿度传感器的数据脚。</p></article>
+<article><button data-p="12">GPIO3 ↗</button><p>上电时参与选择 JTAG 调试信号的来源，之后可配置为数字口或模拟输入。先避开需要强上拉或下拉的模块，普通模拟采样优先考虑 GPIO1、2。</p></article>
+<article><button data-p="13">GPIO46 ↗</button><p>上电时和 GPIO0 一起影响启动模式，也与 ROM 日志输出配置有关。保持默认状态，尤其不要在下载时外接强上拉。常规项目优先选其他通用脚。</p></article>
+<article><button data-p="14">GPIO9 ↗</button><p>可作 I²C 时钟或 SPI 保持信号，也能接触摸电极和模拟传感器。把 GPIO9 配成 SCL，配合 GPIO8 的 SDA 与传感器通信。</p></article>
+<article><button data-p="15">GPIO10 ↗</button><p>SPI 的常用片选脚 CS，可选择当前要通信的设备。也支持 ADC1 和电容触摸。接 SPI 屏的 CS。多块屏可共享数据线和时钟，每块屏要有自己的片选线。</p></article>
+<article><button data-p="16">GPIO11 ↗</button><p>常用作 SPI 主机的数据输出 MOSI，把像素或命令送到屏幕。接显示屏的 MOSI 或 DIN。部分 SPI 屏把它标成 SDA，先确认屏幕接口模式。</p></article>
+<article><button data-p="17">GPIO12 ↗</button><p>常用作 SPI 总线时钟，给每一位数据提供同步节拍。连接 SPI 屏的 SCK 或 CLK。画面不稳时，可以缩短线材并调低 SPI 时钟排查。</p></article>
+<article><button data-p="18">GPIO13 ↗</button><p>常用作 SPI 主机的数据输入 MISO，用来读回外设返回的数据。接读卡器的 MISO。仅写入的 SPI 屏经常不需要这根线。</p></article>
+<article><button data-p="19">GPIO14 ↗</button><p>可用于 SPI 写保护信号，也能当普通输出脚或触摸输入。接 SPI 屏的 DC，用高低电平区分图像数据和控制命令。</p></article>
+<article><button data-p="20">5V ↗</button><p>开发板的 5 V 电源轨，可按板卡设计从这里供电。初次使用优先用 USB 供电。不要把 5 V 接进 GPIO 或 3V3，也不要叠加外部供电。</p></article>
+<article><button data-p="21">GND ↗</button><p>电路的公共零电位。多个 GND 在板上相连，丝印有时只写 G。把麦克风的 GND 接到任意 GND。两块板传信号时，通常也要先共地。</p></article>
+<article><button data-p="23">GPIO43 ↗</button><p>UART0 发送脚 TX。芯片把启动信息和串口日志从这里发到转串口芯片。通过 CH340 在串口看日志，走的就是这条通路。外接模块可能干扰日志或烧录。</p></article>
+<article><button data-p="24">GPIO44 ↗</button><p>UART0 接收脚 RX。电脑经串口桥把下载命令和固件数据送到这里。已有 USB 转串口时，避免另一个模块同时驱动 RX。需要第二路串口可用 GPIO17、18。</p></article>
+<article><button data-p="25">GPIO1 ↗</button><p>可读高低电平、模拟电压或电容变化，适合做光线检测。光敏电阻与固定电阻分压后，中点接这里。读取 ADC1 原始值，用手遮光观察变化。</p></article>
+<article><button data-p="26">GPIO2 ↗</button><p>适合电位器、按键或触摸电极，也可以输出 PWM。把电位器两端接 3V3 和 GND，滑动端接这里。转动旋钮就能在程序里调节灯光。</p></article>
+<article><button data-p="27">GPIO42 ↗</button><p>外部 JTAG 模式选择信号 TMS，用于控制调试状态。调试时与其余三根 JTAG 信号线配合。普通数字输入不需要这个协议。</p></article>
+<article><button data-p="28">GPIO41 ↗</button><p>外部 JTAG 调试数据输入 TDI，从调试器接收数据。与 GPIO39、40、42 组合调试固件。没有接外部 JTAG 时可用作数字输入。</p></article>
+<article><button data-p="29">GPIO40 ↗</button><p>外部 JTAG 调试数据输出 TDO，把芯片内部调试数据送回调试器。调试器的 TDO 接这里。只使用原生 USB 调试时，先确认没有其他板载占用再复用。</p></article>
+<article><button data-p="30">GPIO39 ↗</button><p>外部 JTAG 调试时用作测试时钟 TCK。关闭这一路调试后可按需复用。使用外部调试器时保留这根时钟线，普通按钮优先接 GPIO21。</p></article>
+<article><button data-p="31">GPIO38 ↗</button><p>参考板 v1.1 的可寻址 RGB 彩灯数据脚，也可复用为 SPI 信号。彩灯需要发送颜色数据。普通高低电平不能直接设置颜色，旧版请查 GPIO48。</p></article>
+<article><button data-p="32">GPIO37 ↗</button><p>这根脚连到八线 PSRAM，负责数据选通时序。虽然排针上能看到编号，N16R8 需要用它访问内存。不要给它接灯、传感器或其他外设，也不要在程序里改作普通 GPIO。可以优先看 GPIO7、8、9。</p></article>
+<article><button data-p="33">GPIO36 ↗</button><p>这根脚连到八线 PSRAM，负责第 7 位数据。虽然排针上能看到编号，N16R8 需要用它访问内存。不要给它接灯、传感器或其他外设，也不要在程序里改作普通 GPIO。可以优先看 GPIO7、8、9。</p></article>
+<article><button data-p="34">GPIO35 ↗</button><p>这根脚连到八线 PSRAM，负责第 6 位数据。虽然排针上能看到编号，N16R8 需要用它访问内存。不要给它接灯、传感器或其他外设，也不要在程序里改作普通 GPIO。可以优先看 GPIO7、8、9。</p></article>
+<article><button data-p="35">GPIO0 ↗</button><p>启动时决定是否进入下载模式，也连着 BOOT 按键。需要手动下载时按住 BOOT，按一下 RST，再松开 BOOT。常规运行时避免外设在上电时把它拉低。</p></article>
+<article><button data-p="36">GPIO45 ↗</button><p>启动时可能影响外部存储供电电压选择，具体行为还受 eFuse 配置影响。保持板上默认电平。不要为接普通按键或指示灯而随意改变上电电平。</p></article>
+<article><button data-p="37">GPIO48 ↗</button><p>通用数字输入输出，支持差分 SPI 时钟负端。初版 DevKitC-1 的 RGB 灯使用此脚。先看板卡版本和原理图。若为 v1.1，板载 RGB 灯应查 GPIO38。</p></article>
+<article><button data-p="38">GPIO47 ↗</button><p>通用数字输入输出，支持特殊的差分 SPI 时钟正端功能。接 SPI 屏的 RST，固件在初始化屏幕前拉低再释放。它与主板 RST 是两根不同的线。</p></article>
+<article><button data-p="39">GPIO21 ↗</button><p>可用作通用数字脚或 RTC 域唤醒输入，适合接按钮或门磁。启用内部上拉，把按钮接在 GPIO21 和 GND 之间，按下时读到低电平。</p></article>
+<article><button data-p="40">GPIO20 ↗</button><p>芯片原生 USB 的差分数据正线 D+，与 GPIO19 配对。也支持 UART1 流控。使用开发板的原生 USB 口时不要外接传感器。USB 转串口是另一条通信路径。</p></article>
+<article><button data-p="41">GPIO19 ↗</button><p>芯片原生 USB 的差分数据负线 D−，与 GPIO20 配对。也支持 UART1 流控。使用原生 USB 下载、调试或模拟键盘时保留此脚。另接外设可能使 USB 断开。</p></article></details><div class="readline"><a href="wiring.html">深入接线 · 从声音到 Wi-Fi →</a><a href="products.html">产品拆解与选型 →</a></div></section><footer class="spread"><span>板上指南　/　ESP32-S3 N16R8</span><a href="#map" class="jump">回到引脚图 ↑</a></footer></main>
+<dialog id="refs"><div class="spread"><h2>参考资料</h2><button aria-label="关闭资料" class="close" data-icon="close"></button></div><div class="tools row"><label for="theme">外观</label><select id="theme"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div><nav class="row tools"><a href="main.html">查引脚</a><a href="wiring.html">学接线</a><a href="products.html">选板卡</a></nav><p class="notice">手册本身可离线使用。以下链接会打开厂商网站，部分为英文资料。</p><div id="links"></div></dialog>
+<script>
+const theme=document.getElementById('theme'),keyTheme='esp32_kb_darkMode';
+function setTheme(v){document.documentElement.dataset.mode=theme.value=v}
+try{setTheme(localStorage.getItem(keyTheme)||'auto')}catch{setTheme('auto')}
+theme.onchange=()=>{setTheme(theme.value);try{localStorage.setItem(keyTheme,theme.value)}catch{}};
+const $=id=>document.getElementById(id), paths={
+book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ram:'M2 6h20v12H2zM6 10v4m4-4v4m4-4v4m4-4v4M6 18v2m4-2v2m4-2v2m4-2v2',
+disk:'M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0',
+wifi:'M2 8q10-9 20 0M5 12q7-6 14 0m-11 4q4-4 8 0m-5 4q1-1 2 0',
+ble:'M6 6l12 12-6 4V2l6 4L6 18',
+pin:'M2 6h20v12H2zM6 9v6m4-6v6m4-6v6m4-6v6M6 3v3m4-3v3m4-3v3m4-3v3M6 18v3m4-3v3m4-3v3m4-3v3',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.5',
+find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',
+close:'M5 5l14 14M19 5 5 19',next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',arrow:'M3 12h17m-6-6 6 6-6 6',out:'M5 19 19 5M6 5h13v13',
+mic:'M8 6a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8',
+audio:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',led:'M9 18v-2a7 7 0 1 1 6 0v2zM10 22h4',
+screen:'M2 4h20v13H2zM12 17v4m-5 0h10',temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 10v8M18 5h3m-3 4h2',
+usb:'M12 22V2l-3 4h6l-3-4M12 18l-6-5V9m6 5 6-4V7m-1-2h2v2h-2zM5 9h2',
+hand:'M9 12V4a2 2 0 0 1 4 0v7-3q3-1 3 2 3-1 3 2 3-1 2 4l-2 5H9L3 14q0-3 3-1l3 2z',
+signal:'M2 12h3l3-8 4 16 4-16 3 8h3'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="i"><path d="'+paths[k]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+const refs=[
+['乐鑫 · DevKitC-1 v1.1 排针与版本','https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html'],
+['乐鑫 · GPIO 复用及存储占用','https://docs.espressif.com/projects/esp-idf/zh_CN/stable/esp32s3/api-reference/peripherals/gpio.html'],
+['ESP32-S3 芯片规格书 · 启动配置','https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_cn.pdf'],
+['乐鑫 · 低功耗蓝牙与协议栈','https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/ble/overview.html'],
+['TDK · INMP441 数字麦克风','https://invensense.tdk.com/wp-content/uploads/2015/02/INMP441.pdf'],
+['TI · PCM5102A 音频 DAC','https://www.ti.com/product/PCM5102A'],
+['Home Assistant · Voice Preview Edition','https://www.home-assistant.io/voice-pe/'],
+['M5Stack · Cardputer','https://docs.m5stack.com/en/core/Cardputer'],
+['Seeed · XIAO ESP32S3 系列','https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/'],
+['Arduino · Nano ESP32','https://docs.arduino.cc/hardware/nano-esp32/'],
+...['esp32','esp32-s3','esp32-c3','esp32-c6'].map(n=>['乐鑫 · '+n.toUpperCase(),'https://www.espressif.com/en/products/socs/'+n]),['Bosch · BME280','https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/'],['乐鑫 · USB 设备','https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/usb_device.html']];
+function link(i,label){return '<a target="_blank" rel="noreferrer" href="'+refs[i][1]+'">'+(label||refs[i][0])+' '+icon('out')+'</a>'}
+$('links').innerHTML=refs.map((r,i)=>link(i)).join('');
+$('open').onclick=()=>$('refs').showModal();document.querySelector('.close').onclick=()=>$('refs').close();
+$('more').onclick=()=>{let v=$('variant');v.hidden=v.open;v.open=!v.open;if(v.open)v.scrollIntoView({block:'nearest'})};
+const groups=[['通用 I/O','#147a70'],['电源','#c03945'],['接地','#53626b'],['通信','#3666bd'],['启动 / 复位','#b46a0b'],['存储占用','#8555b0']];
+const groupsFor=n=>['3V3','5V'].includes(n)?1:n==='GND'?2:[0,3,45,46,'RST'].includes(n)?4:[35,36,37].includes(n)?5:[19,20,43,44].includes(n)?3:0;
+const j1=['3V3','3V3','RST',4,5,6,7,15,16,17,18,8,3,46,9,10,11,12,13,14,'5V','GND'];
+const j3=['GND',43,44,1,2,42,41,40,39,38,37,36,35,0,45,48,47,21,20,19,'GND','GND'];
+const labels={43:'TX',44:'RX',GND:'G'};
+const pins=[...j1,...j3].map((n,i)=>({n,i,name:typeof n==='number'?'GPIO'+n:n,label:labels[n]||n,group:groupsFor(n),pos:(i<22?'J1':'J3')+' · '+String(i%22+1).padStart(2,'0'),x:60+40*(i%22),y:i<22?413:99}));
+const spi={9:'FSPIHD',10:'FSPICS0',11:'FSPID',12:'FSPICLK',13:'FSPIQ',14:'FSPIWP',15:'U0RTS',16:'U0CTS',17:'U1TXD',18:'U1RXD',19:'USB D−',20:'USB D+',35:'SPIIO6',36:'SPIIO7',37:'SPIDQS',38:'FSPIWP',39:'MTCK',40:'MTDO',41:'MTDI',42:'MTMS',43:'U0TXD',44:'U0RXD'};
+const data={
+'3V3':['给 3.3 V 模块供电。两根 3V3 针脚连在同一电源线上，不能用程序控制。','给 INMP441 的 VDD 供电。示例中 L/R 也接在这里，选择右声道。供电能力取决于板载稳压器。',0,'3.3 V'],
+'5V':['开发板的 5 V 电源轨，可按板卡设计从这里供电。','初次使用优先用 USB 供电。不要把 5 V 接进 GPIO 或 3V3，也不要叠加外部供电。',2,'VBUS / 5V'],
+GND:['电路的公共零电位。多个 GND 在板上相连，丝印有时只写 G。','把麦克风的 GND 接到任意 GND。两块板传信号时，通常也要先共地。',0,'0 V'],
+RST:['连接芯片使能端 EN。拉低会让芯片复位，释放后重新运行存储的程序。','看不到启动日志时可按一下 EN / RST。普通复位不会擦除已烧录的固件。',6,'EN'],
+0:['启动时决定是否进入下载模式，也连着 BOOT 按键。','需要手动下载时按住 BOOT，按一下 RST，再松开 BOOT。常规运行时避免外设在上电时把它拉低。',6,'BOOT'],
+1:['可读高低电平、模拟电压或电容变化，适合做光线检测。','光敏电阻与固定电阻分压后，中点接这里。读取 ADC1 原始值，用手遮光观察变化。',2],
+2:['适合电位器、按键或触摸电极，也可以输出 PWM。','把电位器两端接 3V3 和 GND，滑动端接这里。转动旋钮就能在程序里调节灯光。',2],
+3:['上电时参与选择 JTAG 调试信号的来源，之后可配置为数字口或模拟输入。','先避开需要强上拉或下拉的模块，普通模拟采样优先考虑 GPIO1、2。',2,'JTAG 选择'],
+4:['在收音示例中，GPIO4 输出左右声道选择时钟 WS，让麦克风知道什么时候发送数据。','连接 INMP441 的 WS。录音时每秒采样 16,000 次，WS 频率为 16 kHz。',0,'I²S · WS'],
+5:['在收音示例中输出 I²S 位时钟 BCLK，控制每一位音频数据传输的节奏。','连接 INMP441 的 SCK。双声道、32 位时隙、16 kHz 采样时，位时钟为 1.024 MHz。',0,'I²S · BCLK'],
+6:['在收音示例中作为 I²S 数据输入，接收麦克风送来的数字音频。','连接 INMP441 的 SD。固件取出有效声道并转成 16 位单声道，再通过 Wi-Fi 发送。',0,'I²S · DIN'],
+7:['可接数字按钮、读取 ADC1 模拟量，也可用 PWM 改变外接 LED 的亮度。','可把它设为输出，高电平通过 1 kΩ 电阻点亮外接红色 LED，低电平熄灭。',2],
+8:['可作数字输入输出或 ADC1 输入。常与 GPIO9 一起配置为 I²C 总线。','在固件里指定 GPIO8 为 SDA，连接温湿度传感器的数据脚。',3,'I²C 示例'],
+9:['可作 I²C 时钟或 SPI 保持信号，也能接触摸电极和模拟传感器。','把 GPIO9 配成 SCL，配合 GPIO8 的 SDA 与传感器通信。',3,'I²C 示例'],
+10:['SPI 的常用片选脚 CS，可选择当前要通信的设备。也支持 ADC1 和电容触摸。','接 SPI 屏的 CS。多块屏可共享数据线和时钟，每块屏要有自己的片选线。',4],
+11:['常用作 SPI 主机的数据输出 MOSI，把像素或命令送到屏幕。','接显示屏的 MOSI 或 DIN。部分 SPI 屏把它标成 SDA，先确认屏幕接口模式。',4],
+12:['常用作 SPI 总线时钟，给每一位数据提供同步节拍。','连接 SPI 屏的 SCK 或 CLK。画面不稳时，可以缩短线材并调低 SPI 时钟排查。',4],
+13:['常用作 SPI 主机的数据输入 MISO，用来读回外设返回的数据。','接读卡器的 MISO。仅写入的 SPI 屏经常不需要这根线。',4],
+14:['可用于 SPI 写保护信号，也能当普通输出脚或触摸输入。','接 SPI 屏的 DC，用高低电平区分图像数据和控制命令。',4],
+15:['支持 UART0 硬件流控 RTS，也能连接外部 32.768 kHz 晶振的 P 端。','若没有装外部低频晶振，可用它给音频解码板提供位时钟。',1,'XTAL_32K_P'],
+16:['支持 UART0 硬件流控 CTS，也是外部 32.768 kHz 晶振的 N 端。','在音频输出示例中配置成 I²S 的左右声道时钟，接解码板 LCK。',1,'XTAL_32K_N'],
+17:['UART1 默认发送脚之一，可向外部串口模块发送命令，也能配置为 I²S 输出。','做音频播放时接 PCM5102A 的 DIN。改用 UART1 时，发送脚应接对方的 RX。',1],
+18:['支持 UART1 串口接收，也可作为普通数字口或 ADC2 输入。','连接 3.3 V 串口模块的 TX，双方共地并设置相同波特率。',6,'CLK_OUT3'],
+19:['芯片原生 USB 的差分数据负线 D−，与 GPIO20 配对。也支持 UART1 流控。','使用原生 USB 下载、调试或模拟键盘时保留此脚。另接外设可能使 USB 断开。',5,'U1RTS'],
+20:['芯片原生 USB 的差分数据正线 D+，与 GPIO19 配对。也支持 UART1 流控。','使用开发板的原生 USB 口时不要外接传感器。USB 转串口是另一条通信路径。',5,'U1CTS'],
+21:['可用作通用数字脚或 RTC 域唤醒输入，适合接按钮或门磁。','启用内部上拉，把按钮接在 GPIO21 和 GND 之间，按下时读到低电平。',5],
+38:['参考板 v1.1 的可寻址 RGB 彩灯数据脚，也可复用为 SPI 信号。','彩灯需要发送颜色数据。普通高低电平不能直接设置颜色，旧版请查 GPIO48。',2,'RGB'],
+39:['外部 JTAG 调试时用作测试时钟 TCK。关闭这一路调试后可按需复用。','使用外部调试器时保留这根时钟线，普通按钮优先接 GPIO21。',5,'JTAG'],
+40:['外部 JTAG 调试数据输出 TDO，把芯片内部调试数据送回调试器。','调试器的 TDO 接这里。只使用原生 USB 调试时，先确认没有其他板载占用再复用。',5,'JTAG'],
+41:['外部 JTAG 调试数据输入 TDI，从调试器接收数据。','与 GPIO39、40、42 组合调试固件。没有接外部 JTAG 时可用作数字输入。',5,'JTAG'],
+42:['外部 JTAG 模式选择信号 TMS，用于控制调试状态。','调试时与其余三根 JTAG 信号线配合。普通数字输入不需要这个协议。',5,'JTAG'],
+43:['UART0 发送脚 TX。芯片把启动信息和串口日志从这里发到转串口芯片。','通过 CH340 在串口看日志，走的就是这条通路。外接模块可能干扰日志或烧录。',6,'TX'],
+44:['UART0 接收脚 RX。电脑经串口桥把下载命令和固件数据送到这里。','已有 USB 转串口时，避免另一个模块同时驱动 RX。需要第二路串口可用 GPIO17、18。',6,'RX'],
+45:['启动时可能影响外部存储供电电压选择，具体行为还受 eFuse 配置影响。','保持板上默认电平。不要为接普通按键或指示灯而随意改变上电电平。',2,'VDD_SPI'],
+46:['上电时和 GPIO0 一起影响启动模式，也与 ROM 日志输出配置有关。','保持默认状态，尤其不要在下载时外接强上拉。常规项目优先选其他通用脚。',6,'BOOT 配置'],
+47:['通用数字输入输出，支持特殊的差分 SPI 时钟正端功能。','接 SPI 屏的 RST，固件在初始化屏幕前拉低再释放。它与主板 RST 是两根不同的线。',4,'SPICLK_P'],
+48:['通用数字输入输出，支持差分 SPI 时钟负端。初版 DevKitC-1 的 RGB 灯使用此脚。','先看板卡版本和原理图。若为 v1.1，板载 RGB 灯应查 GPIO38。',2,'SPICLK_N']};
+for(const n of [35,36,37])data[n]=['这根脚连到八线 PSRAM，负责'+({35:'第 6 位数据',36:'第 7 位数据',37:'数据选通时序'})[n]+'。虽然排针上能看到编号，N16R8 需要用它访问内存。','不要给它接灯、传感器或其他外设，也不要在程序里改作普通 GPIO。可以优先看 GPIO7、8、9。',3,'OPI PSRAM'];
+for(let p of pins){
+const n=p.n,[desc,tip,lab,tag]=data[n];
+let tags=[groups[p.group][0],tag,spi[n]];
+if(n>=1&&n<=20)tags.push('ADC'+(n<=10?1:2)+'_CH'+((n-1)%10));
+if(n>=1&&n<=14)tags.push('TOUCH'+n);
+if(n>=0&&n<=21)tags.push('RTC_IO'+n);
+Object.assign(p,{desc,tip,lab,tags:tags.filter(Boolean),warn:[4,5].includes(p.group)||n==='5V'||[19,20].includes(n)});
+}
+const parts=[
+['PCB 天线',85,128,77,1,'负责收发 2.4 GHz Wi-Fi 和低功耗蓝牙信号。参考板使用模组末端的印刷天线。','放进外壳时让天线靠近边缘，远离大块金属和密集线束。外接天线版的外观会不同。',2],
+['WROOM 模组',252,202,255,1,'金属屏蔽罩下是主控和相关电路。N16R8 提供 16 MB Flash 存程序，8 MB PSRAM 放音频等临时数据。','断电后程序仍在，缓存会丢失。按一下复位键，就能从 Flash 重新启动。',0],
+['RGB 灯',460,207,466,1,'可寻址三色灯能通过一根线接收红、绿、蓝三个通道的亮度数据。','参考板 v1.1 用 GPIO38，初版用 GPIO48。可以用不同颜色提示连接、待机和录音。',2],
+['BOOT',701,203,679,1,'这个按键连接 GPIO0。芯片启动时会根据它的电平决定是否进入下载模式。','自动烧录失败时，按住 BOOT，按一下 RST 后松开 BOOT，再重试下载。',6],
+['原生 USB',869,193,865,1,'直接连接 S3 的 GPIO19 和 GPIO20，可用于下载、USB 调试或模拟 USB 设备。','想做快捷键键盘时，把数据线插入这一路，在固件里启用 USB HID。',5],
+['稳压器',463,309,419,0,'把 USB 提供的 5 V 转换成主控需要的 3.3 V。','小功耗传感器可按额定电压取电，电机等负载要另配驱动和合适的电源。',3],
+['串口桥',587,307,580,0,'把电脑的 USB 数据转换为 UART0 串口数据。常见转换芯片有 CH340 等。','用串口监视器选择对应的 COM 端口，按固件波特率看启动和运行日志。',6],
+['RST',701,309,714,0,'按下会短暂拉低 EN，引导芯片重新启动，常见丝印还有 RESET 或 EN。','修改完接线并重新供电后，按一下即可重新查看启动过程。',6],
+['USB 转串口',869,315,860,0,'这一侧通过串口桥和主控通信，适合烧录固件、供电和查看串口日志。','使用支持数据传输的 USB 线。两个 USB 口的位置因厂家而异，先看 USB、UART 等丝印。',6]
+].map(([name,cx,cy,x,top,desc,tip,lab],i)=>({i,name,cx,cy,x,y:top?99:413,desc,tip,lab,tags:['板载元件','DevKitC-1'],pos:'元件 '+(i+1)+' / 9'}));
+const rr=(x,y,w,h,fill,r=0,s='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+s+'"/>';
+const cc=(x,y,r,fill,s='none',sw=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+s+'" stroke-width="'+sw+'"/>';
+const path=(d,c,w=1)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+const txt=(x,y,t,size=12,fill='#e6e9e3',a='middle')=>'<text x="'+x+'" y="'+y+'" font-family="Consolas,monospace" font-weight="bold" font-size="'+size+'" fill="'+fill+'" text-anchor="'+a+'">'+t+'</text>';
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const metal='url(#metal)',gold='url(#gold)',steel='url(#steel)';
+function boardArt(){
+let s='<title>ESP32-S3，两侧共 44 针，数字代表 GPIO 编号</title><defs><linearGradient id="pcbfill" x2="0.25" y2="1"><stop stop-color="#263e42"/><stop offset=".4" stop-color="#1a2b30"/><stop offset="1" stop-color="#102428"/></linearGradient><linearGradient id="metal" x1="0" x2=".95" y2=".5"><stop stop-color="#899799"/><stop offset=".18" stop-color="#c5ced1"/><stop offset=".48" stop-color="#eff1ec"/><stop offset=".76" stop-color="#b4bebe"/><stop offset="1" stop-color="#929c9e"/></linearGradient><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#5f6c72"/><stop offset=".14" stop-color="#f1f3ef"/><stop offset=".28" stop-color="#98a3a8"/><stop offset=".68" stop-color="#d4dcd9"/><stop offset=".91" stop-color="#78838a"/><stop offset="1" stop-color="#dee3e3"/></linearGradient><linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fce6a2"/><stop offset=".35" stop-color="#e7bd69"/><stop offset="1" stop-color="#9e6a2b"/></linearGradient><filter id="shadow" x="-20%" width="150%" y="-30%" height="180%"><feDropShadow dx="1" dy="9" stdDeviation="9" flood-color="#0f2928" flood-opacity=".28"/></filter><pattern id="grain" width="2" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H2" stroke="#344342" stroke-opacity=".08" stroke-width="1"/></pattern></defs>';
+s+=rr(31,84,898,356,'#081616',16).replace('<rect','<rect filter="url(#shadow)"')+rr(30,77,900,358,'url(#pcbfill)',15,'#42585d')+rr(34,81,892,350,'none',12,'#526566');
+for(let p of pins){
+const {x,y,i,label}=p,d=i<22?-1:1;
+s+=path('M'+x+' '+y+'v'+d*(45+i%4*6)+'l'+(i%2?24:-24)+' '+d*24+'v'+d*(20+i%3*9),'#345053',2);
+s+=rr(x-17,y-16,34,32,'#0b181b',6,'#526061')+cc(x,y,12,gold)+cc(x,y,7,'#192126','#f6df96',1.6)+rr(x-4,y-4,8,8,gold,1)+txt(x,y+d*36+5,label,14);
+}
+s+=rep(6,k=>path('M386 '+(159+k*7)+'h60l45 45h'+(50+k*8)+'l36 36h49l48 48h130','#3c5256',1.7));
+s+=rep(5,k=>path('M373 '+(352-k*6)+'h91l45 -45v-43l27 -27h62l61 -61h73','#385052',2));
+s+=rep(44,i=>cc(395+(i*131%493),152+(i*53%210),2.4,'#0c1b21','#567170'));
+s+=rr(40,147,337,225,'#081317',6)+rr(40,143,337,222,'#182326',6,'#738b84')+rr(41,145,81,218,'#111b1e',3);
+s+=path('M115 161h-56v36h36v24H59v25h36v24H59v25h36v24H59v26h56M59 183h56','#ceaa65',5);
+s+=rep(14,i=>rr(137+17*i,144,9,13,gold,2)+rr(137+17*i,352,9,14,gold,2))+rep(12,i=>rr(368,154+i*18,14,9,gold,2));
+s+=rr(125,158,242,198,'#4a595d',9)+rr(124,153,242,198,metal,8,'#e6ebe6')+rr(130,159,230,186,metal,6,'#818d8b')+rr(131,160,228,185,'url(#grain)',5);
+s+=cc(162,191,17,'none','#515c61',3)+cc(155,197,3.5,'#515c61')+path('M153 187q13 0 13 13m-16-20q22-1 23 21','#515c61',3.5);
+s+=txt(189,198,'ESPRESSIF',18,'#4c565b','start')+txt(246,240,'ESP32-S3',30,'#37464e')+txt(246,265,'WROOM-1  N16R8',18,'#47565a')+txt(150,308,'CE  FCC',20,'#515c60','start')+txt(150,328,'2.4 GHz  Wi-Fi + BLE',12,'#515c60','start');
+s+=rep(144,i=>((i*113%79)<39?rr(294+4*(i%12),283+4*Math.floor(i/12),4.2,4.2,'#445355'):''));
+function resistor(x,y,v=false,t=0){return '<g transform="translate('+x+' '+y+') rotate('+(v?90:0)+')">'+rr(-13,-6,26,12,'#060e12',2)+rr(-12,-6,24,10,steel,1)+rr(-7,-6,14,10,t?'#b49d79':'#273237',1)+'</g>'}
+s+=rep(5,i=>resistor(407,169+i*39,true,i%2))+rep(4,i=>resistor(511,170+i*35,true,i%3))+rep(5,i=>resistor(552+i*33,169,false,i%2))+rep(5,i=>resistor(477+i*33,358,false,i%3))+rep(4,i=>resistor(767,164+i*61,true,i%2)+resistor(798,170+i*56,true,1));
+s+=txt(463,172,'RGB',12)+rr(436,183,50,50,'#0e171e',4)+rr(436,181,49,48,'#dce2dd',4,'#fcfcf9')+cc(460,205,18,'#c5cbc6','#a1abaa')+cc(460,205,12,'#e5e7cf')+rr(451,200,5,7,'#e68f70')+rr(459,203,5,7,'#3b987e')+rr(466,199,5,7,'#638cbe');
+s+=rr(432,292,67,29,steel,3)+rep(3,i=>rr(441+19*i,265,9,23,steel,2))+rr(435,280,56,45,'#12191b',3,'#485056')+txt(463,307,'3V3',12,'#8b989d')+txt(462,341,'LDO',11);
+s+=txt(585,210,'ESP32-S3',20)+txt(585,231,'DevKitC-1',15);
+s+=rep(10,i=>rr(544,269+i*8,88,4,steel)+rr(550+i*8,263,4,88,steel))+rr(550,269,76,76,'#101518',4,'#515859')+rr(553,272,70,69,'#22292b',2)+cc(561,281,3,'#626c6b')+txt(588,304,'USB',13,'#9ba7a5')+txt(588,319,'UART',13,'#9ba7a5');
+for(const y of [203,309]){
+s+=rr(657,y-25,88,50,'#0a1618',3)+rr(658,y-21,88,12,steel)+rr(658,y+9,88,12,steel)+rr(668,y-33,66,66,'#0c1516',5)+rr(671,y-31,60,60,metal,5)+cc(701,y,23,'#2e363a','#707c80',2)+cc(701,y,18,'#161e23','#525d61')+cc(701,y-1,15,'#30383c')+rep(4,i=>cc(679+44*(i%2),y-22+44*(i>>1),3,'#4e5858'))+txt(701,y===203?161:361,y===203?'BOOT':'RST',13)
+}
+s+=rr(775,244,23,28,steel,3)+rr(776,249,21,18,'#f0a282',2)+cc(786,258,8,'#ff7544')+cc(786,258,5,'#ffe4a6');
+for(const y of [193,315]){
+s+=txt(y===193?864:789,y===193?261:363,y===193?'USB':'UART',11)+rr(813,y-35,27,70,'#0b151a',3)+rep(5,i=>rr(811,y-23+i*10,33,6,steel,1))+rr(829,y-43,106,92,'#0d1a1f',5)+rr(828,y-45,106,90,steel,4,'#738386')+rr(832,y-39,97,78,metal,2)+rr(922,y-46,13,92,steel,3)+rr(931,y-48,7,96,'#d5dbda',3,'#798789')+rr(854,y-30,38,10,'#47545a',2)+rr(854,y+20,38,10,'#47545a',2)+rr(859,y-30,30,7,steel)+rr(859,y+23,30,7,steel)+path('M841 '+(y-14)+'h24v28h-24','#919b9f',2)
+}
+return s}
+const base=boardArt(), small=matchMedia('(max-width:680px)');let active=3,mode=0;
+function select(i,change=false){
+const set=mode?parts:pins;
+active=(i+set.length)%set.length;const p=set[active],color=mode?'#007968':groups[p.group][1];
+document.querySelectorAll('#board button').forEach((el,k)=>{el.classList.toggle('sel',k===active);el.setAttribute('aria-pressed',String(k===active));$('w'+k).classList.toggle('sel',k===active);$('dot'+k).style.display=k===active?'':'none'});
+let live=!mode&&[4,5,6].includes(p.n),hint=p.warn?'接线注意':live?'麦克风接线':'使用方法';
+$('detail').innerHTML='<div class="spread"><span class="row tiny"><i class="dot" style="--c:'+color+'"></i>'+(mode?'元件详解':'引脚详解')+'　<span class="mono">'+p.pos+'</span></span><div class="row arrows"><button aria-label="上一项" id="prev">'+icon('prev')+'</button><button aria-label="下一项" id="next">'+icon('next')+'</button></div></div><div><h3>'+p.name+'</h3><div class="tags row" style="--c:'+color+'">'+p.tags.map(t=>'<span>'+t+'</span>').join('')+'</div></div><div class="copy"><h4>主要功能</h4>'+p.desc+'</div><div class="tip '+(p.warn?'warn':'')+'"><h4 class="row">'+icon(p.warn?'info':live?'mic':'led')+hint+'</h4>'+p.tip+'</div><button class="jump" id="goto">查看'+labs[p.lab][0]+'示例 '+icon('arrow')+'</button>';
+$('goto').onclick=()=>{choose(p.lab);$('use').scrollIntoView()};
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{select(active+d);$(id).focus({preventScroll:true})};
+$('quick').innerHTML=p.name+' · '+(p.tags[1]||p.tags[0])+'　查看详情 '+icon('arrow');
+}
+function render(m,i){
+mode=m;
+document.querySelectorAll('#views button').forEach((b,k)=>{b.classList.toggle('sel',m===k);b.setAttribute('aria-pressed',String(m===k))});
+let wires='',set=m?parts:pins;
+$('board').querySelectorAll('button').forEach(b=>b.remove());
+$('legend').innerHTML=(m?'<span>元件位置为示意，请以板上的标识为准。</span>':groups.map(([name,c])=>'<span class="row"><i class="dot" style="--c:'+c+'"></i>'+name+'</span>').join(''))+'<span class="row wide">'+icon('hand')+'点击查看</span><button id="quick" class="mobile row"></button>';
+$('quick').onclick=()=>$('detail').scrollIntoView();
+for(let p of set){
+const up=p.y<200,y=up?34:478,x=p.x,c=m?'#007968':groups[p.group][1],ey=m?p.cy:p.y,ex=m?p.cx:p.x;
+let b=document.createElement('button');b.className=m?'part':'pin';b.style.setProperty('--c',c);b.style.left=(small.matches?(512-y)/5.12:x/9.6)+'%';b.style.top=(small.matches?x/9.6:y/5.12)+'%';b.textContent=m?p.name:(p.n==='GND'?'GND':p.label);b.setAttribute('aria-label',p.name+' '+p.pos);b.title=p.name+' · '+p.tags.join(' / ');b.onclick=()=>select(p.i);$('board').appendChild(b);
+wires+='<g id="w'+p.i+'" stroke="'+c+'" fill="none" class="wire"><path d="M'+x+' '+y+'V'+(up?66:446)+'L'+ex+' '+(ey+(up?-14:14))+'"/></g><g id="dot'+p.i+'">'+cc(ex,ey,m?28:17,'none','white',6)+cc(ex,ey,m?29:18,'none',c,4)+cc(ex,ey,m?6:7,c,'white',2)+'</g>';
+}
+$('pcb').innerHTML=base+wires;select(i)}
+small.addEventListener('change',()=>render(mode,active));
+document.querySelectorAll('#views button').forEach((b,k)=>b.onclick=()=>{if(mode!==k)render(k,k?1:3)});
+function locate(i,m=0){render(m,i);$(small.matches?'detail':'stage').scrollIntoView({block:'center'})}
+const labs=[
+['麦克风收音','mic','INMP441 把声音送进开发板',[['mic','INMP441'],['signal','I²S'],['chip','ESP32-S3'],['wifi','电脑']],[
+'断电后将 VDD 和 L/R 接 3V3，GND 接地。L/R 为高电平时，麦克风在右声道时隙发送数据。',
+'WS 接 GPIO4，SCK 接 GPIO5，SD 接 GPIO6。I²S 是数字音频接口，前两根线由主控提供节拍，最后一根线让麦克风把采样值送回主控。',
+'在程序里设置 16 kHz 采样、双声道 32 位时隙接收，再取有效声道。对着麦克风说话，观察原始样本的最大值和最小值是否明显变化。',
+'示例中的语音固件会把唤醒后的提问转成 16 位单声道 PCM 并上传。电脑服务开启后才有识别和蓝牙播报，单靠 Wi-Fi 连接不会自动回答。'],[4,5,6,'3V3','GND']],
+['音频播放','audio','PCM5102A 接入有源音箱',[['chip','ESP32-S3'],['signal','I²S'],['audio','PCM5102A'],['audio','AUX 音箱']],[
+'这条有线方案需要另写播放程序。PCM5102A 是数模转换器，把数字音频变成适合音箱 AUX 输入的模拟信号。',
+'先按解码板说明核对供电、静音跳线和三线模式。两板共地，示例用 GPIO15 接 BCK，GPIO16 接 LCK，GPIO17 接 DIN。板上的 SCK 常指系统时钟，和 BCK 分开。',
+'让固件通过 I²S 发送音频。用 3.5 mm 公对公音频线接有源音箱 AUX，先调小音量，再切到 AUX 输入。线路输出不能直接推无源喇叭。',
+'S3 支持低功耗蓝牙，不支持经典蓝牙 A2DP。普通蓝牙音箱仍可由电脑配对播放。'],[15,16,17,'GND']],
+['网页控灯','led','手机浏览器控制一盏小灯',[['screen','手机网页'],['wifi','Wi-Fi'],['chip','GPIO7'],['led','外接灯']],[
+'用一颗红色 LED 做实验。断电后从 GPIO7 经 1 kΩ 限流电阻接 LED 长脚，短脚接 GND。这里使用外接灯，避开不同板型的彩灯差异。',
+'在新固件中将 GPIO7 配成输出，连上 2.4 GHz Wi-Fi，再启动 HTTP 服务。让网页按钮向 /led/on 和 /led/off 发送 POST 请求，分别把电平设为高和低。',
+'手机连同一局域网，打开串口输出的开发板地址。按下按钮，既能看到页面状态变化，也能看到实物亮灭。把网页存在板上，电脑关机后仍可用。',
+'前面的语音固件只会向电脑上传请求。这个手册用于查阅，点击图中的灯不会控制实物。'],[7,'GND',38,48]],
+['环境监测','temp','用 BME280 做一台桌面气象站',[['temp','BME280'],['signal','I²C'],['chip','ESP32-S3'],['screen','网页']],[
+'选择支持 3.3 V 供电和逻辑电平的 BME280 模块。按模块说明选择 I²C 模式，接好供电和共地，SDA 接 GPIO8，SCL 接 GPIO9。',
+'I²C 让多个传感器共用数据线和时钟线，靠地址区分设备。确认两根线有上拉到 3.3 V 的电阻，先扫描地址，常见结果是 0x76 或 0x77。',
+'使用 BME280 驱动，按扫描到的地址初始化，每隔几秒读一次温度、湿度和气压。把结果通过 HTTP 返回给手机，就能画出室内变化曲线。'],[8,9,'3V3','GND']],
+['屏幕显示','screen','把传感器读数画到彩屏上',[['chip','ESP32-S3'],['signal','SPI'],['screen','ST7789 屏']],[
+'选一块支持 3.3 V 逻辑的 SPI 接口 ST7789 模块，按模块说明接好电源、背光和地。SPI 是同步串行接口，适合快速传送一整屏像素。',
+'示例用 GPIO12 接 SCK，GPIO11 接 MOSI，GPIO10 接 CS，GPIO14 接 DC，GPIO47 接 RST。没有 CS 的屏幕按驱动说明禁用片选。',
+'用屏幕驱动设置对应的宽高、偏移和旋转方向，先填红绿蓝三色，再显示温湿度。若只有背光，先核对 DC、RST 和屏幕型号。'],[12,11,10,14,47]],
+['USB 快捷键','usb','按下实体按钮，电脑收到一次按键',[['hand','按键'],['chip','GPIO21'],['usb','原生 USB'],['screen','电脑']],[
+'把常开按钮连接在 GPIO21 与 GND 之间，设置内部上拉。松开时读到高电平，按下后读到低电平。',
+'固件启用 USB HID 键盘功能。使用可传数据的 USB 线连接开发板原生 USB 口，保留 GPIO19 和 GPIO20。标 UART 的串口桥无法替代原生 USB。',
+'用消抖逻辑只处理一次按下事件，发送一个字母后立即释放。打开空白记事本，按一次只出现一个字母，就可以再映射成常用快捷键。'],[21,'GND',19,20]],
+['串口通信','signal','看懂电脑与开发板之间的日志',[['screen','电脑'],['usb','串口桥'],['signal','UART0'],['chip','ESP32-S3']],[
+'数据线接标有 UART 的接口，Windows 设备管理器中查看新出现的 COM 编号。串口桥会在 USB 和主控的收发信号之间转换。',
+'打开串口监视器，选择对应端口和固件使用的波特率，常见值是 115200。按一下 RST，观察能否读到启动日志。',
+'若要另接 3.3 V 串口模块，建议启用 UART1。GPIO17 接对方 RX，GPIO18 接对方 TX，双方共地。这样不会挤占下载用的 UART0。'],[43,44,17,18,'RST']]
+];
+function choose(k){
+document.querySelectorAll('#choices button').forEach((b,i)=>{b.classList.toggle('sel',i===k);b.setAttribute('aria-pressed',String(i===k))});
+let [name,ic,title,flow,steps,nums]=labs[k];
+$('lab').innerHTML='<h3>'+title+'</h3><div class="flow">'+flow.map(([ic,t])=>'<div>'+icon(ic)+t+'</div>').join(icon('arrow'))+'</div><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="row pinlinks"><span>定位引脚</span>'+nums.map(n=>'<button data-p="'+pins.findIndex(p=>p.n===n)+'">'+(typeof n==='number'?'GPIO':'')+n+'</button>').join('')+'</div>';
+$('lab').querySelectorAll('button').forEach(b=>b.onclick=()=>locate(+b.dataset.p))}
+labs.forEach(([name,ic],k)=>{let b=document.createElement('button');b.className='row';b.innerHTML=icon(ic)+name+icon('next');b.onclick=()=>choose(k);$('choices').appendChild(b)});choose(0);render(0,3);
+let cursor=-1,hits=[];
+document.querySelectorAll('.atlas button').forEach(b=>b.onclick=()=>locate(+b.dataset.p));
+const q=$('query'),res=$('results'),norm=t=>t.toLowerCase().replace(/[\s²._·-]/g,v=>v==='²'?'2':'');
+function search(){
+let key=norm(q.value);cursor=-1;res.hidden=!key;if(!key)return;
+hits=[...pins,...parts].filter(p=>{let f=norm([p.name,p.label,p.pos,...p.tags,p.desc,p.tip,p.label==='G'?'地线':'',p.lab===0?'I2S':''].join(' '));return /^(gpio|io)?\d+$/.test(key)?p.name.toLowerCase()==='gpio'+key.replace(/\D/g,''):f.includes(key)});
+res.innerHTML=hits.length?hits.map(p=>'<button class="spread"><b>'+p.name+'</b><span class="tiny">'+p.pos+'</span></button>').join(''):'<p>没有匹配的针位或元件。试试“麦克风”“USB”或“GPIO4”。</p>';
+res.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>hit(k))}
+function hit(k){const p=hits[k];if(!p)return;q.value='';res.hidden=true;q.blur();locate(p.i,p.cx?1:0)}
+q.oninput=search;q.onfocus=search;
+document.addEventListener('keydown',e=>{if($('refs').open)return;if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus();return}if(e.key==='Escape')res.hidden=true;if(e.target===q&&!res.hidden&&hits.length){if(e.key==='Enter')hit(Math.max(0,cursor));else if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();cursor=(cursor+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;[...res.children].forEach((b,k)=>b.classList.toggle('sel',cursor===k));res.children[cursor].scrollIntoView({block:'nearest'})}}});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
+let nav=document.querySelectorAll('.nav a');function highlight(){let n=0;nav.forEach((a,i)=>{if($(a.hash.slice(1)).getBoundingClientRect().top<145)n=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)n=3;nav.forEach((a,i)=>a.classList.toggle('sel',i===n))}
+addEventListener('scroll',highlight,{passive:true});highlight();
+function product(k){
+let dec=rr(0,0,360,180,['#d9f0ee','#e9e7dc','#ddeaf6'][k])+rep(22,i=>rep(10,j=>cc(12+16*i,14+16*j,.8,'#9bb3b479')));
+let art=k===0?rr(72,49,216,94,'#39595a29',29)+rr(72,42,216,94,'#9bafb0',28)+rr(72,36,216,91,'#f6faf8',27,'#c5d6d5')+cc(180,81,39,'#d7e5e6')+cc(180,81,33,'#edf8f9','#42bfc9',4)+cc(180,81,22,'#fff','#c7d7da')+cc(107,79,3,'#70858a')+cc(252,79,3,'#70858a')+rr(240,128,22,6,'#768d93',3)
+:k===1?rr(67,35,226,122,'#9d9583',11)+rr(67,27,226,123,'#f1f1eb',11,'#c3c2b4')+rr(79,34,77,53,'#12282c',5)+rr(83,38,69,44,'#205355',2)+txt(116,65,'> _',18,'#83f0af')+rep(6,i=>rep(4,j=>cc(238+7*i,44+7*j,1.8,'#70736c')))+rep(56,i=>rr(78+14.7*(i%14),94+12*(i>>0)/14-12*(i%14)/14,13,10,(i===0||i===41)?'#f38d41':'#323b41',2)+txt(84+14.7*(i%14),101+12*Math.floor(i/14),String.fromCharCode(65+(i%26)),6.5))
+:rr(104,41,165,108,'#40567333',10)+rr(99,34,164,108,'#197267',9)+rep(7,i=>cc(112+23*i,41,5,'#dbbf7f')+cc(112+23*i,135,5,'#dbbf7f'))+rr(124,54,67,68,'#bdc9c9',4)+rr(177,72,49,29,'#db9e55')+rr(177,53,65,69,'#222a34',5)+cc(210,87,28,'#14202f','#606c7a',3)+cc(210,87,20,'#213b57','#090d1b',4)+cc(210,87,12,'#102431')+cc(204,80,4,'#7592af')+rr(89,65,42,42,'#d2d9d6',6,'#8b9d9c');
+return '<svg class="art" role="img" aria-label="'+['语音终端示意图','掌上键盘电脑示意图','摄像头扩展板示意图'][k]+'" viewBox="0 0 360 180">'+dec+'<g transform="rotate(-7 180 90)">'+art+'</g></svg>'}
+const products=[['家庭语音控制','Home Assistant Voice PE','双麦克风收音，XMOS 芯片处理音频，S3 连接家庭网络。配合 Home Assistant，可用语音控制灯具，或把音频送往外接音箱。'],['便携开发工具','M5Stack Cardputer','一颗 S3 配上实体键盘、屏幕和电池，能做随身串口终端。输入指令后，程序把收到的设备状态直接显示在小屏上。'],['小型视觉设备','XIAO ESP32S3 Sense','在小板上加装摄像头和数字麦克风。给它写入定时拍照程序，就能记录盆栽生长过程，把照片存到 microSD 卡。']];
+$('goods').innerHTML=products.map(([type,title,desc],k)=>'<article class="panel">'+product(k)+'<div class="good"><span class="tiny">'+type+'</span><h3>'+title+'</h3><p>'+desc+'</p><div class="jump">'+link(k+6,'厂商资料')+'</div></div></article>').join('');
+const models=[['ESP32','Xtensa LX6，常见双核','2.4 GHz Wi-Fi、经典蓝牙和 BLE','需要经典蓝牙音频时，确认型号和固件支持 A2DP。'],['ESP32-S3','双核 Xtensa LX7','2.4 GHz Wi-Fi、BLE','要接麦克风、相机、屏幕或做 USB 键盘时，优先用手上这块。'],['ESP32-C3','单核 RISC-V','2.4 GHz Wi-Fi、BLE','无线按钮、温度计、开关等简单联网设备。'],['ESP32-C6','RISC-V 主核及低功耗核','2.4 GHz Wi-Fi 6、BLE、802.15.4','需要 Thread 或 Zigbee 的智能家居节点，先核对网关和协议。']];
+$('compare').innerHTML=models.map((row,i)=>'<tr class="'+(i===1?'here':'')+'">'+row.map((x,j)=>'<td data-key="'+['','处理器','无线','适用'][j]+'">'+(j?x:link(10+i,x))+'</td>').join('')+'</tr>').join('');
+$('boards').innerHTML=[['Arduino Nano ESP32','适合用 Arduino 或 MicroPython。在程序中先确认选择的是 Nano 引脚编号还是 GPIO 编号。',9],['Seeed XIAO ESP32S3','偏向体积小的作品，引出的针脚更少。要用相机与数字麦克风时，区分基础版和 Sense 版。',8]].map(([t,d,i])=>'<div class="panel"><h3>'+link(i,t)+'</h3><p>'+d+'</p></div>').join('');
+</script></body></html>
